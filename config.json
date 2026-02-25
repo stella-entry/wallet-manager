@@ -1,0 +1,12 @@
+{
+  "defaultCount": 100,
+  "chains": ["solana", "ethereum"],
+  "onePassword": {
+    "vault": "Personal",
+    "itemPrefix": "Wallet"
+  },
+  "rpcUrls": {
+    "solana": "https://api.mainnet-beta.solana.com",
+    "ethereum": "https://eth.llamarpc.com"
+  }
+}
