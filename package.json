@@ -12,7 +12,7 @@
     "dev": "ts-node src/index.ts"
   },
   "keywords": ["wallet", "hd-wallet", "solana", "ethereum", "1password"],
-  "author": "LK",
+  "author": "StellaEntry",
   "license": "MIT",
   "dependencies": {
     "bip39": "^3.1.0",

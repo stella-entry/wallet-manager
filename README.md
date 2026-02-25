@@ -14,7 +14,7 @@ Multi-chain HD wallet manager with secure 1Password integration.
 ## Installation
 
 ```bash
-cd /Users/sboc/projects/wallet-manager
+cd <project-dir>
 npm install
 npm run build
 npm link  # Optional: make available globally
@@ -128,6 +128,14 @@ Edit `config.json` to customize:
   }
 }
 ```
+
+### ⚠️ RPC Endpoints
+
+The default RPC URLs are public endpoints with rate limits. **For production use, please configure private RPC endpoints** to avoid rate limiting and improve reliability.
+
+**Recommended private RPC providers:**
+- **Solana**: [Helius](https://helius.dev/), [Triton](https://triton.one/), [GenesysGo](https://www.genesysgo.com/)
+- **Ethereum**: [Alchemy](https://www.alchemy.com/), [Infura](https://infura.io/), [QuickNode](https://www.quicknode.com/)
 
 ## Derivation Paths
 

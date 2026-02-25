@@ -1,6 +1,8 @@
 import { execSync } from 'child_process';
 import path from 'path';
 import { homedir } from 'os';
+import { promises as fs } from 'fs';
+import { tmpdir } from 'os';
 import Config from '../../config.json';
 
 const OP_PATH = '/usr/local/bin/op';
@@ -57,22 +59,47 @@ export async function getMasterSeed(): Promise<string | null> {
 export async function storeMasterSeed(seed: string): Promise<void> {
   const itemName = `${Config.onePassword.itemPrefix}-MasterSeed`;
   try {
-    // Try to create the item
-    execSync(
-      `${OP_PATH} item create --vault "${Config.onePassword.vault}" ` +
-      `--category password ` +
-      `--title "${itemName}" ` +
-      `seed="${seed}"`,
-      { encoding: 'utf-8', stdio: ['pipe', 'pipe', 'pipe'] }
-    );
+    // Create temporary JSON file to avoid exposing secrets in command line
+    const tmpPath = path.join(tmpdir(), `wallet-manager-seed-${Date.now()}.json`);
+    const itemTemplate = {
+      title: itemName,
+      category: 'password',
+      fields: [
+        { label: 'seed', value: seed }
+      ]
+    };
+    
+    await fs.writeFile(tmpPath, JSON.stringify(itemTemplate), { mode: 0o600 });
+    
+    try {
+      execSync(
+        `${OP_PATH} item create --vault "${Config.onePassword.vault}" "${tmpPath}"`,
+        { encoding: 'utf-8', stdio: ['pipe', 'pipe', 'pipe'] }
+      );
+    } finally {
+      await fs.unlink(tmpPath).catch(() => {});
+    }
   } catch (error: any) {
     // If item exists, update it
     if (error.message?.includes('already exists')) {
-      execSync(
-        `${OP_PATH} item edit "${itemName}" --vault "${Config.onePassword.vault}" ` +
-        `seed="${seed}"`,
-        { encoding: 'utf-8', stdio: ['pipe', 'pipe', 'pipe'] }
-      );
+      const tmpPath = path.join(tmpdir(), `wallet-manager-seed-${Date.now()}.json`);
+      const itemTemplate = {
+        title: itemName,
+        fields: [
+          { label: 'seed', value: seed }
+        ]
+      };
+      
+      await fs.writeFile(tmpPath, JSON.stringify(itemTemplate), { mode: 0o600 });
+      
+      try {
+        execSync(
+          `${OP_PATH} item edit "${itemName}" --vault "${Config.onePassword.vault}" "${tmpPath}"`,
+          { encoding: 'utf-8', stdio: ['pipe', 'pipe', 'pipe'] }
+        );
+      } finally {
+        await fs.unlink(tmpPath).catch(() => {});
+      }
     } else {
       throw error;
     }
@@ -91,23 +118,49 @@ export async function storePrivateKey(
   try {
     const notes = `Address: ${address}\nChain: ${chain}${derivationPath ? `\nPath: ${derivationPath}` : ''}`;
     
-    execSync(
-      `${OP_PATH} item create --vault "${Config.onePassword.vault}" ` +
-      `--category password ` +
-      `--title "${itemName}" ` +
-      `private_key="${privateKey}" ` +
-      `notes_plain="${notes}" ` +
-      `--tags Wallet,${chain}`,
-      { encoding: 'utf-8', stdio: ['pipe', 'pipe', 'pipe'] }
-    );
+    // Create temporary JSON file to avoid exposing secrets in command line
+    const tmpPath = path.join(tmpdir(), `wallet-manager-key-${Date.now()}.json`);
+    const itemTemplate = {
+      title: itemName,
+      category: 'password',
+      fields: [
+        { label: 'private_key', value: privateKey }
+      ],
+      notes: notes,
+      tags: [`Wallet`, chain]
+    };
+    
+    await fs.writeFile(tmpPath, JSON.stringify(itemTemplate), { mode: 0o600 });
+    
+    try {
+      execSync(
+        `${OP_PATH} item create --vault "${Config.onePassword.vault}" "${tmpPath}"`,
+        { encoding: 'utf-8', stdio: ['pipe', 'pipe', 'pipe'] }
+      );
+    } finally {
+      await fs.unlink(tmpPath).catch(() => {});
+    }
   } catch (error: any) {
     if (error.message?.includes('already exists')) {
       // Update existing item
-      execSync(
-        `${OP_PATH} item edit "${itemName}" --vault "${Config.onePassword.vault}" ` +
-        `private_key="${privateKey}"`,
-        { encoding: 'utf-8', stdio: ['pipe', 'pipe', 'pipe'] }
-      );
+      const tmpPath = path.join(tmpdir(), `wallet-manager-key-${Date.now()}.json`);
+      const itemTemplate = {
+        title: itemName,
+        fields: [
+          { label: 'private_key', value: privateKey }
+        ]
+      };
+      
+      await fs.writeFile(tmpPath, JSON.stringify(itemTemplate), { mode: 0o600 });
+      
+      try {
+        execSync(
+          `${OP_PATH} item edit "${itemName}" --vault "${Config.onePassword.vault}" "${tmpPath}"`,
+          { encoding: 'utf-8', stdio: ['pipe', 'pipe', 'pipe'] }
+        );
+      } finally {
+        await fs.unlink(tmpPath).catch(() => {});
+      }
     } else {
       throw error;
     }
