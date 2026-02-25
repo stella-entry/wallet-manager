@@ -222,6 +222,3 @@ wallet-manager init
 
 MIT
 
----
-
-Built for LK with ❤️
